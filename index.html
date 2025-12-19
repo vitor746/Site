@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostHub Ultimate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Roboto+Mono:wght@400;600&display=swap');
+        
+        :root {
+            --primary: #8b5cf6; /* Violet */
+            --secondary: #06b6d4; /* Cyan */
+            --bg-dark: #09090b;
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: var(--bg-dark);
+            color: #e4e4e7;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Background Animado CSS Puro */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(139, 92, 246, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) scale(2);
+            animation: grid-move 20s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes grid-move {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0) scale(2); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(40px) scale(2); }
+        }
+
+        .glass {
+            background: rgba(20, 20, 23, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .neon-border {
+            position: relative;
+        }
+        .neon-border::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .neon-border:hover::after {
+            opacity: 1;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* Animações */
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Fundo -->
+    <div class="fixed inset-0 bg-gradient-to-b from-black via-[#0c0c10] to-black -z-10"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Player de Música Fixo -->
+    <div class="fixed bottom-5 right-5 z-50 flex items-center gap-3">
+        <audio id="bg-music" loop>
+            <source src="https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3?filename=cyberpunk-2099-10556.mp3" type="audio/mp3">
+        </audio>
+        <div class="glass px-4 py-2 rounded-full flex items-center gap-3 border-l-4 border-violet-500 animate-pulse">
+            <span class="text-xs text-violet-300 font-bold tracking-widest">MUSIC STATION</span>
+            <button onclick="toggleMusic()" id="music-btn" class="w-8 h-8 rounded-full bg-violet-600 hover:bg-violet-500 flex items-center justify-center transition-all shadow-lg shadow-violet-500/30">
+                <i class="fas fa-play text-xs text-white ml-0.5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Tela de Login -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-black p-4">
+        <div class="glass max-w-md w-full p-8 rounded-2xl text-center border-t border-violet-500/30 relative overflow-hidden">
+            <div class="absolute -top-10 -left-10 w-32 h-32 bg-violet-600/20 blur-3xl rounded-full"></div>
+            
+            <i class="fas fa-ghost text-5xl text-violet-400 mb-6 animate-bounce"></i>
+            <h1 class="text-3xl font-bold mb-2 tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">GHOST HUB</h1>
+            <p class="text-gray-400 text-sm mb-8">Acesse o melhor conteúdo de scripts</p>
+            
+            <input type="text" id="username" placeholder="Seu Nickname" class="w-full bg-black/40 border border-gray-700 rounded-lg px-4 py-3 text-center text-white focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 transition-all mb-4">
+            
+            <button onclick="handleLogin()" class="w-full bg-gradient-to-r from-violet-700 to-indigo-700 hover:from-violet-600 hover:to-indigo-600 py-3 rounded-lg font-bold text-white shadow-lg transition-transform hover:scale-[1.02]">
+                ACESSAR SISTEMA
+            </button>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div id="app-content" class="hidden flex-1 flex flex-col">
+        
+        <!-- Navbar -->
+        <header class="glass sticky top-0 z-40 border-b-0 border-b-gray-800">
+            <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
+                <div class="flex items-center gap-2 cursor-pointer group" onclick="switchPage('jogos')">
+                    <i class="fas fa-ghost text-violet-400 text-xl group-hover:rotate-12 transition-transform"></i>
+                    <span class="brand-font font-bold text-lg tracking-wider">GHOST<span class="text-violet-500">HUB</span></span>
+                </div>
+
+                <!-- Menu Desktop -->
+                <nav class="hidden md:flex bg-black/30 p-1 rounded-lg border border-white/5">
+                    <button onclick="switchPage('jogos')" id="nav-jogos" class="px-5 py-2 rounded-md text-sm font-bold text-gray-400 hover:text-white transition-colors">JOGOS</button>
+                    <button onclick="switchPage('scripts')" id="nav-scripts" class="px-5 py-2 rounded-md text-sm font-bold text-gray-400 hover:text-white transition-colors">SCRIPTS</button>
+                    <button onclick="switchPage('executors')" id="nav-executors" class="px-5 py-2 rounded-md text-sm font-bold text-gray-400 hover:text-white transition-colors">EXECUTADORES</button>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="adminPrompt()" class="text-yellow-500 hover:text-yellow-400 font-bold text-xs uppercase border border-yellow-500/30 px-3 py-1.5 rounded bg-yellow-500/10 transition-colors">
+                        <i class="fas fa-key mr-1"></i> Admin
+                    </button>
+                    <button onclick="location.reload()" class="text-red-500 hover:bg-red-500/10 p-2 rounded transition-colors">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Menu Mobile -->
+            <div class="md:hidden flex justify-around p-2 border-t border-white/5 bg-black/40">
+                <button onclick="switchPage('jogos')" class="text-xs text-gray-400 hover:text-white font-bold p-2">JOGOS</button>
+                <button onclick="switchPage('scripts')" class="text-xs text-gray-400 hover:text-white font-bold p-2">SCRIPTS</button>
+                <button onclick="switchPage('executors')" class="text-xs text-gray-400 hover:text-white font-bold p-2">EXECS</button>
+            </div>
+        </header>
+
+        <!-- Páginas -->
+        <main class="flex-1 max-w-7xl mx-auto w-full p-4 md:p-8 space-y-8">
+            
+            <!-- Scripts Page -->
+            <section id="page-scripts" class="hidden fade-in">
+                <h2 class="text-2xl font-bold mb-6 text-violet-400 border-l-4 border-violet-500 pl-3">SCRIPTS VIPS</h2>
+                <div id="grid-script" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- Jogos Page -->
+            <section id="page-jogos" class="hidden fade-in">
+                <h2 class="text-2xl font-bold mb-6 text-cyan-400 border-l-4 border-cyan-500 pl-3">JOGOS ONLINE</h2>
+                <div id="grid-jogo" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- Executadores Page (Nova Galeria) -->
+            <section id="page-executors" class="hidden fade-in">
+                <h2 class="text-2xl font-bold mb-6 text-pink-400 border-l-4 border-pink-500 pl-3">DOWNLOADS & EXECUTADORES</h2>
+                <div id="grid-executor" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- Admin Page -->
+            <section id="page-admin" class="hidden fade-in">
+                <div class="bg-yellow-500/5 border border-yellow-500/20 p-6 rounded-xl mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-yellow-500">PAINEL ADMIN</h2>
+                        <p class="text-gray-400 text-xs">Código Mestre: 547</p>
+                    </div>
+                    <button onclick="openEditor()" class="bg-yellow-600 text-black font-bold px-6 py-3 rounded hover:bg-yellow-500 transition-all shadow-lg w-full md:w-auto">
+                        <i class="fas fa-plus-circle mr-2"></i>CRIAR NOVO
+                    </button>
+                </div>
+                <div class="glass rounded-xl overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-white/5 text-xs text-gray-400 uppercase">
+                            <tr>
+                                <th class="p-4">Item</th>
+                                <th class="p-4">Categoria</th>
+                                <th class="p-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-list" class="divide-y divide-white/5 text-sm"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Admin Login -->
+    <div id="modal-pass" class="hidden fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4">
+        <div class="glass p-6 rounded-xl w-full max-w-sm text-center">
+            <h3 class="text-xl font-bold text-white mb-4">Acesso Admin</h3>
+            <input type="password" id="admin-code" placeholder="Código" class="w-full bg-black/50 border border-gray-600 rounded p-3 text-center text-xl mb-4 text-white focus:border-yellow-500 outline-none">
+            <div class="flex gap-2">
+                <button onclick="closeModal('modal-pass')" class="flex-1 py-2 rounded bg-gray-800 text-gray-300">Cancelar</button>
+                <button onclick="checkAdmin()" class="flex-1 py-2 rounded bg-yellow-600 text-black font-bold">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Editor (Criar/Editar) -->
+    <div id="modal-editor" class="hidden fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4">
+        <div class="glass p-6 rounded-xl w-full max-w-lg space-y-4">
+            <h3 id="editor-title" class="text-xl font-bold text-white border-b border-white/10 pb-2">Novo Item</h3>
+            
+            <div>
+                <label class="block text-xs text-gray-400 mb-1">Nome</label>
+                <input id="edit-name" class="w-full bg-black/50 border border-gray-600 rounded p-2 text-white outline-none focus:border-violet-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Categoria</label>
+                    <select id="edit-type" class="w-full bg-black/50 border border-gray-600 rounded p-2 text-white outline-none focus:border-violet-500">
+                        <option value="script">Script</option>
+                        <option value="jogo">Jogo</option>
+                        <option value="executor">Executador</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Imagem (URL)</label>
+                    <input id="edit-img" placeholder="https://..." class="w-full bg-black/50 border border-gray-600 rounded p-2 text-white outline-none focus:border-violet-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-gray-400 mb-1">Conteúdo (Link ou Código)</label>
+                <textarea id="edit-content" rows="4" class="w-full bg-black/50 border border-gray-600 rounded p-2 text-white font-mono text-sm outline-none focus:border-violet-500"></textarea>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeModal('modal-editor')" class="flex-1 py-3 rounded bg-gray-800 hover:bg-gray-700 text-white font-bold">Cancelar</button>
+                <button onclick="saveItem()" class="flex-1 py-3 rounded bg-violet-700 hover:bg-violet-600 text-white font-bold">Salvar (Auto)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Dados Iniciais & LocalStorage ---
+        // Auto-save acontece sempre que 'items' é modificado
+        let items = JSON.parse(localStorage.getItem('ghostHubDB')) || [
+            { id: 1, type: 'script', name: 'Blox Fruits Hub', content: 'loadstring(game:HttpGet("..."))()', img: 'https://images.unsplash.com/photo-1614023342667-6f060e9d1e04?w=500&q=80' },
+            { id: 2, type: 'jogo', name: '1v1.LOL Unblocked', content: 'https://1v1.lol', img: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&q=80' },
+            { id: 3, type: 'executor', name: 'Fluxus Android', content: 'https://fluxteam.net', img: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=500&q=80' },
+            { id: 4, type: 'executor', name: 'Delta X', content: 'https://delta-executor.com', img: 'https://images.unsplash.com/photo-1563206767-5b1d97289374?w=500&q=80' }
+        ];
+
+        let editingId = null;
+        const audio = document.getElementById('bg-music');
+        
+        // --- Login & Init ---
+        function handleLogin() {
+            const user = document.getElementById('username').value.trim();
+            if(!user) return alert("Digite um nome!");
+            
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            
+            // Login normal -> Direto para Jogos, mas com acesso a tudo
+            switchPage('jogos'); 
+            renderAll();
+            
+            // Tenta tocar música
+            audio.volume = 0.3;
+            audio.play().then(() => updateMusicIcon(true)).catch(() => updateMusicIcon(false));
+        }
+
+        // --- Música Loop ---
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                updateMusicIcon(true);
+            } else {
+                audio.pause();
+                updateMusicIcon(false);
+            }
+        }
+
+        function updateMusicIcon(isPlaying) {
+            const btn = document.getElementById('music-btn');
+            btn.innerHTML = isPlaying 
+                ? '<i class="fas fa-pause text-xs text-white"></i>' 
+                : '<i class="fas fa-play text-xs text-white ml-0.5"></i>';
+            btn.classList.toggle('animate-pulse', isPlaying);
+        }
+
+        // --- Navegação ---
+        function switchPage(page) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+            
+            // Atualiza botões
+            document.querySelectorAll('nav button').forEach(b => {
+                b.classList.remove('bg-white/10', 'text-white');
+                b.classList.add('text-gray-400');
+            });
+            const activeBtn = document.getElementById(`nav-${page}`);
+            if(activeBtn) {
+                activeBtn.classList.add('bg-white/10', 'text-white');
+                activeBtn.classList.remove('text-gray-400');
+            }
+        }
+
+        // --- Renderização ---
+        function renderAll() {
+            renderGrid('script', 'grid-script', 'Copiar Script', 'fas fa-copy', 'bg-violet-600');
+            renderGrid('jogo', 'grid-jogo', 'Jogar Agora', 'fas fa-play', 'bg-cyan-600');
+            renderGrid('executor', 'grid-executor', 'Baixar/Acessar', 'fas fa-download', 'bg-pink-600');
+        }
+
+        function renderGrid(type, gridId, btnText, icon, colorClass) {
+            const container = document.getElementById(gridId);
+            const list = items.filter(i => i.type === type);
+            
+            container.innerHTML = list.map(item => `
+                <div class="glass rounded-xl overflow-hidden group hover:border-white/20 transition-all duration-300">
+                    <div class="h-32 bg-gray-800 relative overflow-hidden">
+                        <img src="${item.img || 'https://via.placeholder.com/500x200?text=No+Image'}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors"></div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-white mb-3 truncate">${item.name}</h3>
+                        <button onclick="handleAction('${item.type}', '${btoa(item.content)}')" class="w-full py-2.5 rounded-lg ${colorClass} hover:brightness-110 text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                            <i class="${icon}"></i> ${btnText}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleAction(type, encodedContent) {
+            const content = atob(encodedContent);
+            if (type === 'script') {
+                navigator.clipboard.writeText(content).then(() => alert('Script copiado!'));
+            } else {
+                window.open(content, '_blank');
+            }
+        }
+
+        // --- Admin & CRUD ---
+        function adminPrompt() {
+            document.getElementById('modal-pass').classList.remove('hidden');
+            document.getElementById('admin-code').value = '';
+        }
+
+        function checkAdmin() {
+            if(document.getElementById('admin-code').value === '547') {
+                closeModal('modal-pass');
+                switchPage('admin');
+                renderAdminTable();
+            } else {
+                alert('Código Incorreto!');
+            }
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-list');
+            tbody.innerHTML = items.map(item => `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 flex items-center gap-3">
+                        <img src="${item.img}" class="w-8 h-8 rounded bg-gray-700 object-cover">
+                        <span class="font-bold text-white">${item.name}</span>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded text-[10px] font-bold uppercase bg-white/10 text-gray-300 border border-white/10">${item.type}</span>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="editItem(${item.id})" class="text-blue-400 hover:text-blue-300 mr-3"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteItem(${item.id})" class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openEditor() {
+            editingId = null;
+            document.getElementById('editor-title').innerText = "Adicionar Novo";
+            document.getElementById('edit-name').value = '';
+            document.getElementById('edit-type').value = 'script';
+            document.getElementById('edit-img').value = '';
+            document.getElementById('edit-content').value = '';
+            document.getElementById('modal-editor').classList.remove('hidden');
+        }
+
+        function editItem(id) {
+            editingId = id;
+            const item = items.find(i => i.id === id);
+            document.getElementById('editor-title').innerText = "Editar Item";
+            document.getElementById('edit-name').value = item.name;
+            document.getElementById('edit-type').value = item.type;
+            document.getElementById('edit-img').value = item.img;
+            document.getElementById('edit-content').value = item.content;
+            document.getElementById('modal-editor').classList.remove('hidden');
+        }
+
+        function saveItem() {
+            const name = document.getElementById('edit-name').value;
+            const type = document.getElementById('edit-type').value;
+            const img = document.getElementById('edit-img').value;
+            const content = document.getElementById('edit-content').value;
+
+            if(!name || !content) return alert("Preencha os campos obrigatórios!");
+
+            if(editingId) {
+                const index = items.findIndex(i => i.id === editingId);
+                items[index] = { ...items[index], name, type, img, content };
+            } else {
+                items.push({ id: Date.now(), name, type, img, content });
+            }
+
+            // SALVAMENTO AUTOMÁTICO AQUI
+            localStorage.setItem('ghostHubDB', JSON.stringify(items));
+            
+            renderAll();
+            renderAdminTable();
+            closeModal('modal-editor');
+        }
+
+        function deleteItem(id) {
+            if(confirm("Apagar item permanentemente?")) {
+                items = items.filter(i => i.id !== id);
+                localStorage.setItem('ghostHubDB', JSON.stringify(items));
+                renderAdminTable();
+                renderAll();
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
+
